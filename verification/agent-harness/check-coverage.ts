@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { relative, resolve, sep } from "node:path";
 
 const BASELINE_PATH = "verification/agent-harness/coverage-baseline.json";
 // Filled only after the first successful Linux x64 measurement is independently
@@ -81,7 +81,7 @@ export function checkCoverage(input: CoverageInput): string[] {
     for (const entry of rows) {
       const row = object(entry);
       if (typeof row.filename !== "string") throw new Error("invalid report filename");
-      const path = relative(resolve(input.root), resolve(row.filename));
+      const path = relative(resolve(input.root), resolve(row.filename)).split(sep).join("/");
       if (!sourcePath(path)) {
         errors.push("report file outside source root");
         continue;

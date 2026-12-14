@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
+import { join, resolve } from "node:path";
 import { checkCoverage } from "./check-coverage";
 
-const root = "/fixture";
+const root = resolve("fixture");
 const source = new Map([
   ["src/run.rs", "pub fn run() {}\n"],
   ["src/lib.rs", "mod run;\n"],
@@ -29,7 +30,7 @@ function report(covered = 9999, count = 10000, functionCovered = 1): unknown {
       {
         files: [
           {
-            filename: `${root}/src/run.rs`,
+            filename: join(root, "src", "run.rs"),
             summary: {
               lines: { covered, count },
               functions: { covered: functionCovered, count: 2 },
