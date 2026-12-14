@@ -25,6 +25,8 @@
 // `${CRATE_ROOT}/src/host/` when CRATE_ROOT is "." would produce
 // "./src/host/", which never matches the unprefixed paths Bun.Glob returns,
 // and the gate would fail red on conforming code forever.
+import { sep } from "node:path";
+
 const CRATE_ROOT = ".";
 const inCrate = (path: string): string => (CRATE_ROOT === "." ? path : `${CRATE_ROOT}/${path}`);
 const HOST_PREFIX = inCrate("src/host/");
@@ -179,9 +181,10 @@ export async function checkHarnessCapabilityBoundary(): Promise<string[]> {
 
   const glob = new Bun.Glob(inCrate("src/**/*.rs"));
   let sourceCount = 0;
-  for await (const path of glob.scan({ cwd: ".", onlyFiles: true })) {
+  for await (const nativePath of glob.scan({ cwd: ".", onlyFiles: true })) {
+    const path = nativePath.split(sep).join("/");
     sourceCount += 1;
-    const source = await Bun.file(path).text();
+    const source = await Bun.file(nativePath).text();
     failures.push(...forbiddenEverywhere(path, source));
     failures.push(...forbiddenOutsideHost(path, source));
   }
